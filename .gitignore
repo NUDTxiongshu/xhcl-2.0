@@ -1,0 +1,5 @@
+# 忽略超大文件
+tests/cudnntest/softmax/core
+*.core
+*.pth
+*.zip
