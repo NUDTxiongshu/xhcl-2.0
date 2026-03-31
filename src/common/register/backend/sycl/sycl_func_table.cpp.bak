@@ -1,0 +1,100 @@
+#ifndef __SYCL_FUNCTION_TABLE_CPP__
+#define __SYCL_FUNCTION_TABLE_CPP__
+
+#include "perfdnn/base.hpp"
+#include "perfdnn/perfdnn.hpp"
+
+std::unordered_set<std::string> sycl_func_table = {
+    /*activation*/
+    "relu",  // relu::relu_cuda/relu_sycl
+    "sigmoid",
+    "gelu",
+    "silu",
+    "tanh",
+
+    /*axpy*/
+    "axpy",
+
+    /*elementwise*/
+    "add",
+    "sub",
+    "mul",
+    "div",
+    "pow",
+    "maximum",
+    "minimum",
+    "eq",
+    "gt",
+    "lt",
+    "ge",
+    "bitwise_and",
+    "neg",
+    "reciprocal",
+    "max",
+    "min",
+    "divide",
+    "atan",
+    "exp",
+    "log",
+    "exp",
+    "sqrt",
+
+    /*mean*/
+    "mean_alldims_row",
+    "mean_alldims_col",
+    "mean_singledim_row",
+    "mean_singledim_col",
+
+    /*dropout*/
+    "dropout",
+
+    /*clamp*/
+    "clamp",
+
+    /*rsub*/
+    "rsub",
+    /*fusion*/
+    "addmm",
+    "bmm",
+    "addcdiv",
+    "addcmul",
+    /*normalization*/
+    "batchnormal",
+    "layernormal",
+    "batchnormal_inference",
+    "layernormal_inference",
+    /*avgpool*/
+    "avgpool2d",
+    /*convolution*/
+    "direct_conv",
+    "implicit_gemm",
+    /*gemm*/
+    "gemm",
+    /*gemv*/
+    "gemv",
+    /*linear*/
+    "linear",
+    /*iamax*/
+    "iamax",
+    /*matmul*/
+    "matmul",
+
+    /*remiander*/
+    "remainder",
+
+    /* linear */
+    "linear",
+
+    /*scal*/
+    "scal",
+
+    /*softmax*/
+    "softmax_fast",
+    "softmax_accurate",
+    "softmax_log",
+
+    /*reduce_add*/
+    "reduce_add",
+};
+
+#endif // __SYCL_FUNCTION_TABLE_CPP__

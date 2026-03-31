@@ -1,0 +1,377 @@
+#ifndef __OPS_IMPL_BUFFER_HPP__
+#define __OPS_IMPL_BUFFER_HPP__
+#include "xhcl/common.hpp"
+
+namespace xhcl {
+
+namespace ops {
+// used for base activation_impl.
+class activation_impl {
+ public:
+  // --------------------------BUFFER----------------------------------
+  virtual void relu_forward(const xhcl::handle::stream &stream,
+                            xhcl::buffer &src, xhcl::buffer &dst,
+                            void *alpha, void *beta) {
+    DEFAULT_RETURN("buffer");
+  }
+
+  virtual void silu_forward(const xhcl::handle::stream &stream,
+                            xhcl::buffer &input, xhcl::buffer &output,
+                            void *alpha, void *beta) {
+    DEFAULT_RETURN("buffer");
+  }
+
+  virtual void sigmoid_forward(const xhcl::handle::stream &stream,
+                               xhcl::buffer &src, xhcl::buffer &dst,
+                               void *alpha, void *beta) {
+    DEFAULT_RETURN("tensor");
+  }
+
+  virtual void gelu_forward(const xhcl::handle::stream &stream,
+                            xhcl::buffer &input, xhcl::buffer &output,
+                            void *alpha, void *beta) {
+    DEFAULT_RETURN("tensor");
+  }
+
+  virtual void tanh_forward(const xhcl::handle::stream &stream,
+                            xhcl::buffer &input, xhcl::buffer &output,
+                            void *alpha, void *beta) {
+    DEFAULT_RETURN("tensor");
+  }
+  // ------------------------------------------------------------------
+
+  // ---------------------------TENSOR---------------------------------
+  virtual void relu_forward(xhcl::handle &handle,
+                            xhcl::tensor &input_tensor,
+                            xhcl::tensor &output_tensor, void *alpha,
+                            void *beta) {
+    DEFAULT_RETURN("tensor");
+  }
+
+  virtual void gelu_forward(xhcl::handle &handle,
+                            xhcl::tensor &input_tensor,
+                            xhcl::tensor &output_tensor, void *alpha,
+                            void *beta) {
+    DEFAULT_RETURN("tensor");
+  }
+  //-------------------------------------------------------------------
+};
+
+// used for base elementwise_impl.
+class elementwise_impl {
+ public:
+  virtual void mul_forward(const xhcl::handle::stream &stream,
+                           xhcl::buffer &input0, xhcl::buffer &input1,
+                           xhcl::buffer &output, void *alpha0, void *alpha1,
+                           void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void add_forward(const xhcl::handle::stream &stream,
+                           xhcl::buffer &input0, xhcl::buffer &input1,
+                           xhcl::buffer &output, void *alpha0, void *alpha1,
+                           void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void sub_forward(const xhcl::handle::stream &stream,
+                           xhcl::buffer &input0, xhcl::buffer &input1,
+                           xhcl::buffer &output, void *alpha0, void *alpha1,
+                           void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void div_forward(const xhcl::handle::stream &stream,
+                           xhcl::buffer &input0, xhcl::buffer &input1,
+                           xhcl::buffer &output, void *alpha0, void *alpha1,
+                           void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void pow_forward(const xhcl::handle::stream &stream,
+                           xhcl::buffer &input0, xhcl::buffer &input1,
+                           xhcl::buffer &output, void *alpha0, void *alpha1,
+                           void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void maximum_forward(const xhcl::handle::stream &stream,
+                               xhcl::buffer &input0, xhcl::buffer &input1,
+                               xhcl::buffer &output, void *alpha0,
+                               void *alpha1, void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void minimum_forward(const xhcl::handle::stream &stream,
+                               xhcl::buffer &input0, xhcl::buffer &input1,
+                               xhcl::buffer &output, void *alpha0,
+                               void *alpha1, void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void eq_forward(const xhcl::handle::stream &stream,
+                          xhcl::buffer &input0, xhcl::buffer &input1,
+                          xhcl::buffer &output, void *alpha0, void *alpha1,
+                          void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void gt_forward(const xhcl::handle::stream &stream,
+                          xhcl::buffer &input0, xhcl::buffer &input1,
+                          xhcl::buffer &output, void *alpha0, void *alpha1,
+                          void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void lt_forward(const xhcl::handle::stream &stream,
+                          xhcl::buffer &input0, xhcl::buffer &input1,
+                          xhcl::buffer &output, void *alpha0, void *alpha1,
+                          void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void ge_forward(const xhcl::handle::stream &stream,
+                          xhcl::buffer &input0, xhcl::buffer &input1,
+                          xhcl::buffer &output, void *alpha0, void *alpha1,
+                          void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void bitwise_and_forward(const xhcl::handle::stream &stream,
+                                   xhcl::buffer &input0,
+                                   xhcl::buffer &input1,
+                                   xhcl::buffer &output, void *alpha0,
+                                   void *alpha1, void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void neg_forward(const xhcl::handle::stream &stream,
+                           xhcl::buffer &input0, xhcl::buffer &output,
+                           void *alpha0, void *alpha1, void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void reciprocal_forward(const xhcl::handle::stream &stream,
+                                  xhcl::buffer &input0,
+                                  xhcl::buffer &output, void *alpha0,
+                                  void *alpha1, void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void max_forward(const xhcl::handle::stream &stream,
+                           xhcl::buffer &input0, xhcl::buffer &output,
+                           void *alpha0, void *alpha1, void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void min_forward(const xhcl::handle::stream &stream,
+                           xhcl::buffer &input0, xhcl::buffer &output,
+                           void *alpha0, void *alpha1, void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void divide_forward(const xhcl::handle::stream &stream,
+                              xhcl::buffer &input0, xhcl::buffer &output,
+                              void *alpha0, void *alpha1, void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void atan_forward(const xhcl::handle::stream &stream,
+                            xhcl::buffer &input0, xhcl::buffer &output,
+                            void *alpha0, void *alpha1, void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void exp_forward(const xhcl::handle::stream &stream,
+                           xhcl::buffer &input0, xhcl::buffer &output,
+                           void *alpha0, void *alpha1, void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void log_forward(const xhcl::handle::stream &stream,
+                           xhcl::buffer &input0, xhcl::buffer &output,
+                           void *alpha0, void *alpha1, void *beta) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void sqrt_forward(const xhcl::handle::stream &stream,
+                            xhcl::buffer &input0, xhcl::buffer &output,
+                            void *alpha0, void *alpha1, void *beta) {
+    DEFAULT_RETURN("");
+  }
+};
+
+class mean_impl {
+ public:
+  virtual void mean_alldims_row(const xhcl::handle::stream &stream,
+                                xhcl::buffer &input,
+                                xhcl::buffer &output) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void mean_alldims_col(const xhcl::handle::stream &stream,
+                                xhcl::buffer &input,
+                                xhcl::buffer &output) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void mean_singledim_row(const xhcl::handle::stream &stream,
+                                  xhcl::buffer &input,
+                                  xhcl::buffer &output, dim *dimension) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void mean_singledim_col(const xhcl::handle::stream &stream,
+                                  xhcl::buffer &input,
+                                  xhcl::buffer &output, dim *dimension) {
+    DEFAULT_RETURN("");
+  }
+};
+
+class reduceadd_impl {
+ public:
+  virtual void reduceadd_impl_forward(xhcl::handle &handle,
+                                      xhcl::tensor &input_tensor,
+                                      xhcl::tensor &output_tensor) {
+    DEFAULT_RETURN("");
+  }
+};
+
+class iamax_impl {
+ public:
+  virtual void iamax_impl_forward(xhcl::handle &handle,
+                                  xhcl::tensor &input_tensor,
+                                  xhcl::tensor &output_tensor) {
+    DEFAULT_RETURN("");
+  }
+};
+
+class softmax_impl {
+ public:
+  virtual void softmax_fast_forward(
+      const xhcl::handle::stream &stream, xhcl::SoftmaxMode_t mode,
+      xhcl::buffer &input, xhcl::buffer &output, void *alpha, void *beta,
+      size_t group_limit, size_t group_size, size_t *adims, size_t thread_size,
+      bool is_col, size_t row_loop_times, size_t group_num, size_t col_dims_pad,
+      size_t row_num, void *tmp_device = nullptr) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void softmax_accurate_forward(
+      const xhcl::handle::stream &stream, xhcl::SoftmaxMode_t mode,
+      xhcl::buffer &input, xhcl::buffer &output, void *alpha, void *beta,
+      size_t group_limit, size_t group_size, size_t *adims, size_t thread_size,
+      bool is_col, size_t row_loop_times, size_t group_num, size_t col_dims_pad,
+      size_t row_num, void *tmp_device = nullptr) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void softmax_log_forward(
+      const xhcl::handle::stream &stream, xhcl::SoftmaxMode_t mode,
+      xhcl::buffer &input, xhcl::buffer &output, void *alpha, void *beta,
+      size_t group_limit, size_t group_size, size_t *adims, size_t thread_size,
+      bool is_col, size_t row_loop_times, size_t group_num, size_t col_dims_pad,
+      size_t row_num, void *tmp_device = nullptr) {}
+};
+
+class normalization_impl {
+ public:
+  virtual void batch_normalization(
+      const xhcl::handle::stream &stream, xhcl::buffer &input,
+      xhcl::buffer &output, xhcl::buffer &gamma, xhcl::buffer &beta,
+      xhcl::buffer &running_mean, xhcl::buffer &running_var,
+      void *tmp_device, float epsilon) {
+    DEFAULT_RETURN("");
+  }
+  virtual void layer_normalization(const xhcl::handle::stream &stream,
+                                   xhcl::buffer &input,
+                                   xhcl::buffer &output,
+                                   xhcl::buffer &gamma,
+                                   xhcl::buffer &beta, void *tmp_device) {
+    DEFAULT_RETURN("");
+  }
+};
+
+class linear_impl {
+ public:
+  virtual void linear_forward(const xhcl::handle::stream &stream,
+                              xhcl::buffer &input, xhcl::buffer &output,
+                              xhcl::buffer &weight, xhcl::buffer &bias) {
+    DEFAULT_RETURN("");
+  }
+};
+
+class others_impl {
+ public:
+  virtual void clamp_forward(const xhcl::handle::stream &stream,
+                             xhcl::buffer &tensor, void *lower_limit,
+                             void *upper_limit) {
+    DEFAULT_RETURN("");
+  }
+
+  virtual void rsub_forward(const xhcl::handle::stream &stream,
+                            xhcl::buffer &input0, xhcl::buffer &input1,
+                            xhcl::buffer &output, void *alpha) {
+    DEFAULT_RETURN("");
+  }
+
+  /* Dropout USM Version*/
+  // virtual void dropout_forward(const xhcl::handle::stream &stream,
+  //                              xhcl::buffer &input, xhcl::buffer
+  //                              &output, double p) {
+  //   DEFAULT_RETURN("");
+  // }
+};
+
+class fusion_impl {
+ public:
+  virtual void addcmul_forward(const xhcl::handle::stream &stream,
+                               xhcl::buffer &input0, xhcl::buffer &input1,
+                               xhcl::buffer &input2,
+                               xhcl::buffer &output) {
+    DEFAULT_RETURN("");
+  }
+  virtual void addcdiv_forward(const xhcl::handle::stream &stream,
+                               xhcl::buffer &input0, xhcl::buffer &input1,
+                               xhcl::buffer &input2,
+                               xhcl::buffer &output) {
+    DEFAULT_RETURN("");
+  }
+  virtual void addmm_forward(const xhcl::handle::stream &stream,
+                             xhcl::buffer &input0, xhcl::buffer &input1,
+                             xhcl::buffer &input2, xhcl::buffer &output,
+                             void *alpha, void *beta) {
+    DEFAULT_RETURN("");
+  }
+  virtual void bmm_forward(const xhcl::handle::stream &stream,
+                           xhcl::buffer &input0, xhcl::buffer &input1,
+                           xhcl::buffer &output) {
+    DEFAULT_RETURN("");
+  }
+};
+
+// used for base remainder_impl.
+class remainder_impl {
+ public:
+  virtual void remainder_forward(xhcl::handle &handle,
+                                 xhcl::tensor &input0_tensor,
+                                 xhcl::tensor &input1_tensor,
+                                 xhcl::tensor &output_tensor) {
+    DEFAULT_RETURN("tensor");
+  }
+};
+
+// used for base dropout_impl.
+class dropout_impl {
+ public:
+  virtual void dropout_forward(xhcl::handle &handle,
+                               xhcl::tensor &input_tensor,
+                               xhcl::tensor &tag_tensor, double p) {
+    DEFAULT_RETURN("tensor");
+  }
+};
+
+}  // namespace ops
+}  // namespace xhcl
+
+#endif  //  __OPS_IMPL_HPP__

@@ -1,0 +1,65 @@
+#ifndef __SYCL_FUNCTION_TABLE_CPP__
+#define __SYCL_FUNCTION_TABLE_CPP__
+
+#include "perfdnn/base.hpp"
+#include "perfdnn/perfdnn.hpp"
+
+std::unordered_set<std::string> nvidia_func_table = {
+    /*activation*/
+    "relu",
+    "sigmoid",
+    "tanh",
+
+    /*axpy*/
+    "axpy",
+
+    /*elementwise*/
+    "add",
+    "mul",
+    "maximum",
+    "minimum",
+    "sqrt",
+
+    /*mean*/
+    "mean_alldims_row",
+    "mean_alldims_col",
+
+    /*dropout*/
+    "dropout",
+    /*fusion*/
+    "addmm",
+    "bmm",
+    /*batchnormal*/
+    "batchnormal_inference",
+    /*avgpool*/
+    "avgpool2d",
+    /*convolution*/
+    "direct_conv",
+    "implicit_gemm",
+    /*gemm*/
+    "gemm",
+    /*gemv*/
+    "gemv",
+    /*linear*/
+    "linear",
+    /*iamax*/
+    "iamax",
+    /*matmul*/
+    "matmul",
+
+    /* linear */
+    "linear",
+
+    /*scal*/
+    "scal",
+
+    /*softmax*/
+    "softmax_fast",
+    "softmax_accurate",
+    "softmax_log",
+
+    /*reduce_add*/
+    "reduce_add",
+};
+
+#endif // __SYCL_FUNCTION_TABLE_CPP__

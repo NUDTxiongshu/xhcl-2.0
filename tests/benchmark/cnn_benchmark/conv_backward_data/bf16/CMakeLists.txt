@@ -1,0 +1,5 @@
+if(BF16_SUP)
+add_executable(conv_backward_data_nchw_benchmark_bf16 "conv_backward_data_nchw_benchmark_bf16.cpp")
+target_link_libraries(conv_backward_data_nchw_benchmark_bf16 PUBLIC xhcl cpu_base_lib cuda_base_lib cudnn_benchmark_lib ${CMAKE_DL_LIBS})
+set_target_properties(conv_backward_data_nchw_benchmark_bf16 PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/benchmark/cnn)
+endif()

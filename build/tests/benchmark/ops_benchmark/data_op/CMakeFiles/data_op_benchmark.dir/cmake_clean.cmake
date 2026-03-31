@@ -1,0 +1,41 @@
+file(REMOVE_RECURSE
+  "../../../../bin/benchmark/ops/data_op_benchmark"
+  "../../../../bin/benchmark/ops/data_op_benchmark.pdb"
+  "CMakeFiles/data_op_benchmark.dir/clone_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/clone_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/concat_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/concat_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/contiguous_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/contiguous_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/copy_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/copy_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/fill_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/fill_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/full_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/full_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/index_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/index_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/index_put_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/index_put_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/index_select_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/index_select_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/item_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/item_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/main.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/main.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/ones_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/ones_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/repeat_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/repeat_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/stack_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/stack_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/upsample_nearest_2d_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/upsample_nearest_2d_benchmark.cpp.o.d"
+  "CMakeFiles/data_op_benchmark.dir/zeros_benchmark.cpp.o"
+  "CMakeFiles/data_op_benchmark.dir/zeros_benchmark.cpp.o.d"
+)
+
+# Per-language clean rules from dependency scanning.
+foreach(lang CXX)
+  include(CMakeFiles/data_op_benchmark.dir/cmake_clean_${lang}.cmake OPTIONAL)
+endforeach()

@@ -1,0 +1,548 @@
+#ifndef __OPS_TEST_HPP__
+#define __OPS_TEST_HPP__
+
+#include <math.h>
+
+#include <iomanip>
+#include <iostream>
+#include <type_traits>
+#include <vector>
+
+#include "cpu_common.hpp"
+#include "cuda_base.hpp"
+#include "xhcl/xhcl.hpp"
+
+// Used for debug
+// #define TEST_DEBUG
+
+template <typename T>
+struct test_data {
+  test_data(xhcl::buffer::desc &desc, std::vector<T> &data)
+      : desc(desc), vec_data(data) {}
+  ~test_data() {}
+
+  xhcl::buffer::desc &desc;
+  std::vector<T> &vec_data;
+};
+
+template <typename T>
+bool ApproxEqual(const std::vector<T> &expected, const std::vector<T> &actual,
+                 const std::vector<T> &input, float tolerance = 1e-6) {
+  if (expected.size() != actual.size()) {
+    printf("Size unmatched.\n");
+    return false;
+  }
+  if (std::is_floating_point_v<T> || std::is_same_v<half, T>) {
+    for (size_t i = 0; i < expected.size(); ++i) {
+      if (isnanf(actual[i]) || isnanf(expected[i])) {
+        printf("Error! data has nan!\n");
+        std::cout << std::fixed << std::setprecision(12) << "input_value[" << i
+                  << "] :" << input[i] << "\texpected_value[" << i
+                  << "] :" << expected[i] << "\tactual_value[" << i
+                  << "] :" << actual[i] << std::endl;
+        return false;
+      }
+      auto diff2 = std::fabs(expected[i] - actual[i]);
+      auto diff = diff2 / expected[i];
+      if (diff2 > tolerance * 10 && diff > tolerance) {
+        printf("input[%zu] = %f\t", i, static_cast<float>(input[i]));
+        std::cout << std::fixed << std::setprecision(12) << "input_value[" << i
+                  << "] :" << input[i] << "\texpected_value[" << i
+                  << "] :" << expected[i] << "\tactual_value[" << i
+                  << "] :" << actual[i] << std::endl;
+        return false;
+      } else if (diff2 <= tolerance && diff > 1e-1) {
+        printf("input[%zu] = %f\t", i, static_cast<float>(input[i]));
+        std::cout << std::fixed << std::setprecision(12) << "input_value[" << i
+                  << "] :" << input[i] << "expected_value[" << i
+                  << "] :" << expected[i] << "\tactual_value[" << i
+                  << "] :" << actual[i] << std::endl;
+        return false;
+      }
+    }
+  } else if (std::is_same_v<bool, T>) {
+    for (size_t i = 0; i < expected.size(); ++i) {
+      if (expected[i] != actual[i]) {
+        std::cout << "expected_value[" << i << "] :" << expected[i]
+                  << "\tactual_value[" << i << "] :" << actual[i] << std::endl;
+        return false;
+      }
+    }
+  } else if (std::is_same_v<half, T>) {
+    for (size_t i = 0; i < expected.size(); ++i) {
+      if (isnanf(actual[i]) || isnanf(expected[i])) {
+        printf("Error! data has nan!\n");
+        std::cout << std::fixed << std::setprecision(12) << "input[" << i
+                  << "] :" << input[i] << "\texpected[" << i
+                  << "] :" << std::setprecision(12) << expected[i]
+                  << "\tactual_value[" << i << "] :" << std::setprecision(12)
+                  << actual[i] << std::endl;
+        // return false;
+      }
+      auto diff2 = std::fabs(expected[i] - actual[i]);
+      if (std::fabs(expected[i]) < 1E-6 && diff2 > tolerance) {
+        std::cout << std::fixed << std::setprecision(12) << "input[" << i
+                  << "] :" << input[i] << "\texpected[" << i
+                  << "] :" << std::setprecision(12) << expected[i]
+                  << "\tactual_value[" << i << "] :" << std::setprecision(12)
+                  << actual[i] << "\tdiff2[" << i
+                  << "] :" << std::setprecision(12) << diff2 << std::endl;
+        // return false;
+      } else if (std::fabs(expected[i]) >= 1E-6) {
+        auto diff = std::fabs((expected[i] - actual[i]) / expected[i]);
+        if (diff > tolerance) {
+          std::cout << std::fixed << std::setprecision(12) << "input[" << i
+                    << "] :" << input[i] << "\texpected[" << i
+                    << "] :" << std::setprecision(12) << expected[i]
+                    << "\tactual_value[" << i << "] :" << std::setprecision(12)
+                    << actual[i] << "\tdiff[" << i
+                    << "] :" << std::setprecision(12) << diff << std::endl;
+          // return false;
+        }
+      }
+    }
+  }
+
+  return true;
+}
+
+template <typename T>
+bool ApproxEqual(const std::vector<T> &expected, const std::vector<T> &actual,
+                 float tolerance = 1e-6) {
+  if (expected.size() != actual.size()) {
+    printf("Size unmatched.\n");
+    return false;
+  }
+  if (std::is_floating_point_v<T> || std::is_same_v<half, T>) {
+    for (size_t i = 0; i < expected.size(); ++i) {
+      if (isnanf(actual[i]) || isnanf(expected[i])) {
+        printf("Error! data has nan!\n");
+        printf("expected[%zu] = %f\n", i, expected[i]);
+        printf("actual[%zu] = %f\t", i, actual[i]);
+        return false;
+      }
+      auto diff2 = std::fabs(expected[i] - actual[i]);
+      if (std::fabs(expected[i]) < tolerance * 10 && diff2 > tolerance) {
+        std::cout << std::fixed << std::setprecision(12) << "expected_value["
+                  << i << "] :" << expected[i] << "\tactual_value[" << i
+                  << "] :" << actual[i] << std::endl;
+        return false;
+      } else if (std::fabs(expected[i]) >= tolerance) {
+        auto diff = std::fabs((expected[i] - actual[i]) / expected[i]);
+        if (diff > tolerance) {
+          std::cout << std::fixed << std::setprecision(12) << "expected_value["
+                    << i << "] :" << expected[i] << "\tactual_value[" << i
+                    << "] :" << actual[i] << std::endl;
+          return false;
+        }
+      }
+    }
+  } else if (std::is_same_v<bool, T>) {
+    for (size_t i = 0; i < expected.size(); ++i) {
+      if (expected[i] != actual[i]) {
+        std::cout << "expected_value[" << i << "] :" << expected[i]
+                  << "\tactual_value[" << i << "] :" << actual[i] << std::endl;
+        return false;
+      }
+    }
+  } else if (std::is_same_v<int, T>) {
+    for (size_t i = 0; i < expected.size(); ++i) {
+      if (expected[i] != actual[i]) {
+        std::cout << "expected_value[" << i << "] :" << expected[i]
+                  << "\tactual_value[" << i << "] :" << actual[i] << std::endl;
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool ApproxEqual1(const std::vector<T> &expected, const std::vector<T> &actual,
+                  const std::vector<T> &cpu_mean,
+                  const std::vector<T> &gpu_mean, const std::vector<T> &cpu_var,
+                  const std::vector<T> &gpu_var,
+                  const std::vector<T> &input_vec, xhcl::dims forma,
+                  float tolerance = 1e-6) {
+  int N = forma[0];
+  int C = forma[1];
+  int H = forma[2];
+  int W = forma[3];
+  if (expected.size() != actual.size()) {
+    printf("Size unmatched.\n");
+    return false;
+  }
+  // if (std::is_floating_point_v<T>) {
+  for (size_t i = 0; i < expected.size(); ++i) {
+    auto diff = std::fabs((expected[i] - actual[i]) / expected[i]);
+    auto diff2 = std::fabs(expected[i] - actual[i]);
+    if (diff > tolerance) {
+      std::cout << std::fixed << std::setprecision(12) << "expected_value[" << i
+                << "] :" << expected[i] << "\tactual_value[" << i
+                << "] :" << std::setprecision(12) << actual[i] << "\tcpu_mean["
+                << i / (H * W) % C << "]=" << cpu_mean[i / (H * W) % C]
+                << "\tgpu_mean[" << i / (H * W) % C
+                << "]=" << gpu_mean[i / (H * W) % C] << "\tcpu_var["
+                << i / (H * W) % C << "]=" << cpu_var[i / (H * W) % C]
+                << "\tgpu_var[" << i / (H * W) % C
+                << "]=" << gpu_var[i / (H * W) % C] << "\tinput_vec[" << i
+                << "]=" << input_vec[i] << std::endl;
+      return false;
+    }
+  }
+  // }
+  return true;
+}
+
+template <typename T>
+bool ApproxEqual2(const std::vector<T> &expected, const std::vector<T> &actual,
+                  const std::vector<float> &cpu_mean,
+                  const std::vector<float> &gpu_mean,
+                  const std::vector<float> &cpu_var,
+                  const std::vector<float> &gpu_var,
+                  const std::vector<T> &input_vec, xhcl::dims forma,
+                  T tolerance = 1e-6) {
+  int N = forma[0];
+  int C = forma[1];
+  int H = forma[2];
+  int W = forma[3];
+  if (expected.size() != actual.size()) {
+    printf("Size unmatched.\n");
+    return false;
+  }
+  // if (std::is_floating_point_v<T>) {
+  for (size_t i = 0; i < expected.size(); ++i) {
+    // int offset = i / (H * W) % C;
+    int offset = i / (H * W * C);
+    if (isnanf(actual[i]) || isnanf(expected[i])) {
+      printf("Error! data has nan!\n");
+      std::cout << std::fixed << std::setprecision(12) << "expected_value[" << i
+                << "] :" << expected[i] << "\tactual_value[" << i
+                << "] :" << std::setprecision(12) << actual[i] << "\tcpu_mean["
+                << offset << "]=" << cpu_mean[offset] << "\tgpu_mean[" << offset
+                << "]=" << gpu_mean[offset] << "\tcpu_var[" << offset
+                << "]=" << cpu_var[offset] << "\tgpu_var[" << offset
+                << "]=" << gpu_var[offset] << "\tinput_vec[" << i
+                << "]=" << input_vec[i] << std::endl;
+      return false;
+    }
+    auto diff = std::fabs((expected[i] - actual[i]) / expected[i]);
+    auto diff2 = std::fabs(expected[i] - actual[i]);
+    if (std::fabs(expected[i]) < 1E-4 && diff2 > tolerance) {
+      std::cout << std::fixed << std::setprecision(12) << "expected_value[" << i
+                << "] :" << expected[i] << "\tactual_value[" << i
+                << "] :" << std::setprecision(12) << actual[i] << "\tcpu_mean["
+                << offset << "]=" << cpu_mean[offset] << "\tgpu_mean[" << offset
+                << "]=" << gpu_mean[offset] << "\tcpu_var[" << offset
+                << "]=" << cpu_var[offset] << "\tgpu_var[" << offset
+                << "]=" << gpu_var[offset] << "\tinput_vec[" << i
+                << "]=" << input_vec[i] << std::endl;
+      return false;
+    } else if (std::fabs(expected[i]) >= 1e-4) {
+      if (diff > tolerance) {
+        std::cout << std::fixed << std::setprecision(12) << "expected_value["
+                  << i << "] :" << expected[i] << "\tactual_value[" << i
+                  << "] :" << std::setprecision(12) << actual[i]
+                  << "\tcpu_mean[" << offset << "]=" << cpu_mean[offset]
+                  << "\tgpu_mean[" << offset << "]=" << gpu_mean[offset]
+                  << "\tcpu_var[" << offset << "]=" << cpu_var[offset]
+                  << "\tgpu_var[" << offset << "]=" << gpu_var[offset]
+                  << "\tinput_vec[" << i << "]=" << input_vec[i] << std::endl;
+        return false;
+      }
+    }
+  }
+  // }
+  return true;
+}
+
+template <typename T>
+bool ApproxEqual_remainder(const std::vector<T> &expected,
+                           const std::vector<T> &actual,
+                           const std::vector<T> &input,
+                           float tolerance = 1e-6) {
+  DEBUG("ApproxEqual_remainder enter!\n");
+  if (expected.size() != actual.size()) {
+    printf("expected_size = %d, actual_size = %d", expected.size(),
+           actual.size());
+    printf("Size unmatched.\n");
+    return false;
+  }
+  if (std::is_floating_point_v<T> || std::is_same_v<half, T>) {
+    for (size_t i = 0; i < expected.size(); ++i) {
+      if (isnanf(actual[i]) || isnanf(expected[i])) {
+        printf("Error! data has nan!\n");
+        printf("actual[%zu] = %f\t", i, actual[i]);
+        printf("expected[%zu] = %f\n", i, expected[i]);
+        return false;
+      }
+      auto diff2 = std::fabs(expected[i] - actual[i]);
+      if (diff2 > tolerance) {
+        if (std::fabs(expected[i]) < tolerance * 10 && diff2 > tolerance) {
+          std::cout << std::fixed << std::setprecision(12) << "input[" << i
+                    << "] :" << input[i] << "\texpected_value[" << i
+                    << "] :" << expected[i] << "\tactual_value[" << i
+                    << "] :" << actual[i] << std::endl;
+          return false;
+        } else if (std::fabs(expected[i]) >= tolerance * 10) {
+          auto diff = std::fabs((expected[i] - actual[i]) / expected[i]);
+          if (diff > tolerance) {
+            std::cout << std::fixed << std::setprecision(12) << "input[" << i
+                      << "] :" << input[i] << "\texpected_value[" << i
+                      << "] :" << expected[i] << "\tactual_value[" << i
+                      << "] :" << actual[i] << std::endl;
+            return false;
+          }
+        }
+      }
+    }
+  } else if (std::is_same_v<bool, T>) {
+    for (size_t i = 0; i < expected.size(); ++i) {
+      if (expected[i] != actual[i]) {
+        std::cout << "expected_value[" << i << "] :" << expected[i]
+                  << "\tactual_value[" << i << "] :" << actual[i] << std::endl;
+        return false;
+      }
+    }
+  } else if (std::is_same_v<int, T>) {
+    for (size_t i = 0; i < expected.size(); ++i) {
+      if (expected[i] != actual[i]) {
+        printf("expected_value[%d] = %d\n", i, expected[i]);
+        printf("\tactual_value[%d] = %d\n", i, actual[i]);
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool ApproxEqual_remainder(const std::vector<T> &expected,
+                           const std::vector<T> &actual,
+                           float tolerance = 1e-6) {
+  DEBUG("ApproxEqual_remainder enter!\n");
+  if (expected.size() != actual.size()) {
+    printf("expected_size = %d, actual_size = %d", expected.size(),
+           actual.size());
+    printf("Size unmatched.\n");
+    return false;
+  }
+  if (std::is_floating_point_v<T> || std::is_same_v<half, T>) {
+    for (size_t i = 0; i < expected.size(); ++i) {
+      if (isnanf(actual[i]) || isnanf(expected[i])) {
+        printf("Error! data has nan!\n");
+        printf("actual[%zu] = %f\t", i, actual[i]);
+        printf("expected[%zu] = %f\n", i, expected[i]);
+        return false;
+      }
+      auto diff2 = std::fabs(expected[i] - actual[i]);
+      if (diff2 > tolerance) {
+        if (std::fabs(expected[i]) < tolerance * 10 && diff2 > tolerance) {
+          std::cout << std::fixed << std::setprecision(12) << "expected_value["
+                    << i << "] :" << expected[i] << "\tactual_value[" << i
+                    << "] :" << actual[i] << std::endl;
+          return false;
+        } else if (std::fabs(expected[i]) >= tolerance * 10) {
+          auto diff = std::fabs((expected[i] - actual[i]) / expected[i]);
+          if (diff > tolerance) {
+            std::cout << std::fixed << std::setprecision(12)
+                      << "expected_value[" << i << "] :" << expected[i]
+                      << "\tactual_value[" << i << "] :" << actual[i]
+                      << std::endl;
+            return false;
+          }
+        }
+      }
+    }
+  } else if (std::is_same_v<bool, T>) {
+    for (size_t i = 0; i < expected.size(); ++i) {
+      if (expected[i] != actual[i]) {
+        std::cout << "expected_value[" << i << "] :" << expected[i]
+                  << "\tactual_value[" << i << "] :" << actual[i] << std::endl;
+        return false;
+      }
+    }
+  } else if (std::is_same_v<int, T>) {
+    for (size_t i = 0; i < expected.size(); ++i) {
+      if (expected[i] != actual[i]) {
+        printf("expected_value[%d] = %d\n", i, expected[i]);
+        printf("\tactual_value[%d] = %d\n", i, actual[i]);
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+// Activation
+template <typename T>
+void relu_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void relu_test_cudnn(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void sigmoid_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void sigmoid_test_cudnn(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void gelu_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void silu_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void tanh_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void tanh_test_cudnn(test_data<T> &input, test_data<T> &output);
+
+// DropOut
+template <typename T>
+void dropout_test(test_data<T> &input, test_data<T> &output, double p);
+
+// mean
+template <typename T>
+void mean_all_row_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void mean_all_col_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void mean_single_row_test(test_data<T> &input, test_data<T> &output,
+                          xhcl::dim *dimension);
+
+template <typename T>
+void mean_single_col_test(test_data<T> &input, test_data<T> &output,
+                          xhcl::dim *dimension);
+
+// clamp
+template <typename T>
+void clamp_test(test_data<T> &input, float upper, float lower);
+
+// elementwise
+template <typename T>
+void div_test(test_data<T> &lhs, test_data<T> &rhs, test_data<T> &dst);
+
+template <typename T>
+void add_test(test_data<T> &lhs, test_data<T> &rhs, test_data<T> &dst);
+
+template <typename T>
+void max_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void min_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void maximum_test(test_data<T> &input0, test_data<T> &input1,
+                  test_data<T> &output);
+
+template <typename T>
+void minimum_test(test_data<T> &input0, test_data<T> &input1,
+                  test_data<T> &output);
+
+template <typename T>
+void mul_test(test_data<T> &lhs, test_data<T> &rhs, test_data<T> &dst);
+
+template <typename T>
+void sub_test(test_data<T> &lhs, test_data<T> &rhs, test_data<T> &dst);
+
+template <typename T>
+void neg_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void pow_test(test_data<T> &lhs, test_data<T> &rhs, test_data<T> &dst);
+
+template <typename T>
+void reciprocal_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void atan_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void divide_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void exp_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void log_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void sqrt_test(test_data<T> &input, test_data<T> &output);
+
+template <typename T>
+void eq_test(test_data<T> &input0, test_data<T> &input1,
+             xhcl::buffer::desc output_desc, bool output[]);
+
+template <typename T>
+void gt_test(test_data<T> &input0, test_data<T> &input1,
+             xhcl::buffer::desc output_desc, bool output[]);
+
+template <typename T>
+void lt_test(test_data<T> &input0, test_data<T> &input1,
+             xhcl::buffer::desc output_desc, bool output[]);
+
+template <typename T>
+void ge_test(test_data<T> &input0, test_data<T> &input1,
+             xhcl::buffer::desc output_desc, bool output[]);
+
+void bitwise_and_test(test_data<int> &input0, test_data<int> &input1,
+                      test_data<int> &output);
+
+// rsub
+template <typename T>
+void rsub_test(test_data<T> &input0, test_data<T> &input1,
+               test_data<T> &output);
+
+template <typename T>
+void softmax_fast_test(test_data<T> &input, test_data<T> &output,
+                       xhcl::SoftmaxMode_t mode);
+
+template <typename T>
+void softmax_accurate_test(test_data<T> &input, test_data<T> &output,
+                           xhcl::SoftmaxMode_t mode);
+
+template <typename T>
+void softmax_log_test(test_data<T> &input, test_data<T> &output,
+                      xhcl::SoftmaxMode_t mode);
+
+template <typename T>
+void linear_test(test_data<T> &input, test_data<T> &output,
+                 test_data<T> &weight, test_data<T> &bias);
+
+// normalization
+template <typename T>
+void batch_normal_test(test_data<T> &input, test_data<T> &output,
+                       test_data<float> &gamma, test_data<float> &beta,
+                       test_data<float> &running_mean,
+                       test_data<float> &running_var);
+
+template <typename T>
+void layer_normal_test(test_data<T> &input, test_data<T> &output,
+                       test_data<float> &gamma, test_data<float> &beta);
+
+template <typename T>
+void linear_test(test_data<T> &input, test_data<T> &output,
+                 test_data<T> &weight, test_data<T> &bias);
+
+template <typename T>
+void addcmul_test(test_data<T> &input0, test_data<T> &input1,
+                  test_data<T> &input2, float *value, test_data<T> &output);
+template <typename T>
+void addcdiv_test(test_data<T> &input0, test_data<T> &input1,
+                  test_data<T> &input2, float *value, test_data<T> &output);
+
+template <typename T>
+void addmm_test(test_data<T> &input0, test_data<T> &input1,
+                test_data<T> &input2, float *alpha, float *beta,
+                test_data<T> &output);
+template <typename T>
+void bmm_test(test_data<T> &input0, test_data<T> &input1, test_data<T> &output);
+
+template <typename T>
+void reduceadd_test(std::vector<T> &input0, std::vector<T> &output);
+
+#endif

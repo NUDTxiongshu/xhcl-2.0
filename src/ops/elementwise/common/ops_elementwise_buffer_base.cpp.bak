@@ -1,0 +1,202 @@
+#ifndef _OPS_ELEMENTWISE_BASE_CPP_
+#define _OPS_ELEMENTWISE_BASE_CPP_
+
+#include "cuda_elementwise_impl.hpp"
+#include "sycl_elementwise_impl.hpp"
+
+namespace xhcl {
+namespace ops {
+
+#ifdef PERF_BUFFER
+xhcl::ops::cuda_elementwise_buffercuda_elementwise_impl;
+
+elementwise::desc::desc(xhcl::handle &handle, xhcl::elementwise_t runway,
+                        xhcl::buffer::desc &input0_desc,
+                        xhcl::buffer::desc &input1_desc,
+                        xhcl::buffer::desc &output_desc, void *alpha0,
+                        void *alpha1, void *beta)
+    : op_base::desc(handle, runway),
+      _handle(handle),
+      _input0_desc(input0_desc),
+      _input1_desc(input1_desc),
+      _output_desc(output_desc),
+      _runway(runway),
+      _alpha0(alpha0),
+      _alpha1(alpha1),
+      _beta(beta) {}
+
+elementwise::desc::desc(xhcl::handle &handle, xhcl::elementwise_t runway,
+                        xhcl::buffer::desc &input0_desc,
+                        xhcl::buffer::desc &output_desc, void *alpha0,
+                        void *alpha1, void *beta)
+    : op_base::desc(handle, runway),
+      _handle(handle),
+      _input0_desc(input0_desc),
+      _input1_desc(input0_desc),
+      _output_desc(output_desc),
+      _runway(runway),
+      _alpha0(alpha0),
+      _alpha1(alpha1),
+      _beta(beta) {}
+
+elementwise::elementwise(xhcl::ops::elementwise::desc &desc)
+    : op_base(desc), _desc(desc) {}
+
+void elementwise::run(const xhcl::handle::stream &stream,
+                      xhcl::buffer &input0, xhcl::buffer &input1,
+                      xhcl::buffer &output, void *alpha0, void *alpha1,
+                      void *beta) {
+  xhcl::ops::elementwise_impl *elementwise_impl = &cuda_elementwise_impl;
+  switch (_desc.getRunWay()) {
+    case xhcl::elementwise_t::mul:
+      // 执行乘法操作
+      DEBUG(" ----- mul_forward INIT() \n");
+      elementwise_impl->mul_forward(stream, input0, input1, output, alpha0,
+                                    alpha1, beta);
+      break;
+    case xhcl::elementwise_t::add:
+      // 执行加法操作
+      DEBUG(" ----- add_forward INIT() \n");
+      elementwise_impl->add_forward(stream, input0, input1, output, alpha0,
+                                    alpha1, beta);
+      break;
+    case xhcl::elementwise_t::sub:
+      // 执行减法操作
+      DEBUG(" ----- sub_forward INIT() \n");
+      elementwise_impl->sub_forward(stream, input0, input1, output, alpha0,
+                                    alpha1, beta);
+      break;
+    case xhcl::elementwise_t::div:
+      // 执行除法操作
+      DEBUG(" ----- div_forward INIT() \n");
+      elementwise_impl->div_forward(stream, input0, input1, output, alpha0,
+                                    alpha1, beta);
+      break;
+    case xhcl::elementwise_t::pow:
+      // 执行幂运算操作
+      DEBUG(" ----- pow_forward INIT() \n");
+      elementwise_impl->pow_forward(stream, input0, input1, output, alpha0,
+                                    alpha1, beta);
+      break;
+    case xhcl::elementwise_t::eq:
+      // 执行相等判断操作
+      DEBUG(" ----- eq_forward INIT() \n");
+      elementwise_impl->eq_forward(stream, input0, input1, output, alpha0,
+                                   alpha1, beta);
+      break;
+    case xhcl::elementwise_t::gt:
+      // 执行大于判断操作
+      DEBUG(" ----- gt_forward INIT() \n");
+      elementwise_impl->gt_forward(stream, input0, input1, output, alpha0,
+                                   alpha1, beta);
+      break;
+    case xhcl::elementwise_t::lt:
+      // 执行小于判断操作
+      DEBUG(" ----- lt_forward INIT() \n");
+      elementwise_impl->lt_forward(stream, input0, input1, output, alpha0,
+                                   alpha1, beta);
+      break;
+    case xhcl::elementwise_t::ge:
+      // 执行大于等于判断操作
+      DEBUG(" ----- ge_forward INIT() \n");
+      elementwise_impl->ge_forward(stream, input0, input1, output, alpha0,
+                                   alpha1, beta);
+      break;
+    case xhcl::elementwise_t::minimum:
+      // 执行取最小值操作（另一种形式）
+      DEBUG(" ----- minimum_forward INIT() \n");
+      elementwise_impl->minimum_forward(stream, input0, input1, output, alpha0,
+                                        alpha1, beta);
+      break;
+    case xhcl::elementwise_t::maximum:
+      // 执行取最大值操作（另一种形式）
+      DEBUG(" ----- maximum_forward INIT() \n");
+      elementwise_impl->maximum_forward(stream, input0, input1, output, alpha0,
+                                        alpha1, beta);
+      break;
+    case xhcl::elementwise_t::bitwise_and:
+      // 执行取逐位与（&&）操作
+      DEBUG(" ----- bitwise_and_forward INIT() \n");
+      elementwise_impl->bitwise_and_forward(stream, input0, input1, output,
+                                            alpha0, alpha1, beta);
+      break;
+    default:
+      // 默认操作
+      throw unimplemented("xhcl", "elementwise",
+                          "elementwise not support method!");
+      break;
+  }
+}
+
+void elementwise::run(const xhcl::handle::stream &stream,
+                      xhcl::buffer &input0, xhcl::buffer &output,
+                      void *alpha0, void *alpha1, void *beta) {
+  xhcl::ops::elementwise_impl *elementwise_impl = &cuda_elementwise_impl;
+  switch (_desc.getRunWay()) {
+    case xhcl::elementwise_t::neg:
+      // 执行取负操作
+      DEBUG(" ----- neg_forward INIT() \n");
+      elementwise_impl->neg_forward(stream, input0, output, alpha0, alpha1,
+                                    beta);
+      break;
+    case xhcl::elementwise_t::reciprocal:
+      // 执行倒数操作
+      DEBUG(" ----- reciprocal_forward INIT() \n");
+      elementwise_impl->reciprocal_forward(stream, input0, output, alpha0,
+                                           alpha1, beta);
+      break;
+    case xhcl::elementwise_t::max:
+      // 执行取最大值操作
+      DEBUG(" ----- max_forward INIT() \n");
+      elementwise_impl->max_forward(stream, input0, output, alpha0, alpha1,
+                                    beta);
+      break;
+    case xhcl::elementwise_t::min:
+      // 执行取最小值操作
+      DEBUG(" ----- min_forward INIT() \n");
+      elementwise_impl->min_forward(stream, input0, output, alpha0, alpha1,
+                                    beta);
+      break;
+    case xhcl::elementwise_t::divide_:
+      // 执行特定的除法操作
+      DEBUG(" ----- divide_forward INIT() \n");
+      elementwise_impl->divide_forward(stream, input0, output, alpha0, alpha1,
+                                       beta);
+      break;
+    case xhcl::elementwise_t::atan:
+      // 执行反正切操作
+      DEBUG(" ----- atan_forward INIT() \n");
+      elementwise_impl->atan_forward(stream, input0, output, alpha0, alpha1,
+                                     beta);
+      break;
+    case xhcl::elementwise_t::exp:
+      // 执行指数运算操作
+      DEBUG(" ----- exp_forward INIT() \n");
+      elementwise_impl->exp_forward(stream, input0, output, alpha0, alpha1,
+                                    beta);
+      break;
+    case xhcl::elementwise_t::log:
+      // 执行对数运算操作
+      DEBUG(" ----- log_forward INIT() \n");
+      elementwise_impl->log_forward(stream, input0, output, alpha0, alpha1,
+                                    beta);
+      break;
+    case xhcl::elementwise_t::sqrt:
+      // 执行平方根操作
+      DEBUG(" ----- sqrt_forward INIT() \n");
+      elementwise_impl->sqrt_forward(stream, input0, output, alpha0, alpha1,
+                                     beta);
+      break;
+    default:
+      // 默认操作
+      throw unimplemented("xhcl", "elementwise",
+                          "elementwise not support method!");
+      break;
+  }
+}
+#endif
+
+}  // namespace ops
+}  // namespace xhcl
+
+#endif  // _OPS_ELEMENTWISE_BASE_CPP_

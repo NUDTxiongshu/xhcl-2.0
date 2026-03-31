@@ -1,0 +1,2 @@
+/usr/bin/ar qc ../../lib/libcuda_base_thrust_lib.a CMakeFiles/cuda_base_thrust_lib.dir/dataop/thrust_scatter.cu.o
+/usr/bin/ranlib ../../lib/libcuda_base_thrust_lib.a

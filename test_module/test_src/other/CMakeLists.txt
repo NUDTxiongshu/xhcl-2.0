@@ -1,0 +1,7 @@
+add_subdirectory(silu)
+add_subdirectory(upsample_nearest2d)
+add_subdirectory(index_select)
+add_subdirectory(clamp_min)
+add_subdirectory(addmm)
+add_subdirectory(bmm)
+add_subdirectory(linear)

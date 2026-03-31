@@ -1,0 +1,30 @@
+#!/bin/sh
+#git add include/*
+#git add src/*
+#git add tests/*
+
+# 设置最大允许的修改行数
+MAX_LINES=2000
+
+# 获取所有修改文件的列表
+FILES=$(git diff --cached --name-only)
+
+# 初始化总行数变量
+total_lines=0
+
+# 遍历每个修改的文件
+for file in $FILES; do
+  # 计算每个文件的修改行数
+  lines=$(git diff --cached $file | wc -l)
+  # 累加到总行数
+  total_lines=$((total_lines + lines))
+done
+
+# 检查总行数是否超过限制
+if [ "$total_lines" -gt "$MAX_LINES" ]; then
+  echo "Error: Total modified lines exceed $MAX_LINES."
+  echo "Please split your changes into smaller commits."
+  exit 1
+fi
+
+./tools/cpplint/cpp_astyle_lint_changed_codes.sh

@@ -1,0 +1,151 @@
+#ifndef __SYCL_MEAN_BUFFER_IMPL_CPP__
+#define __SYCL_MEAN_BUFFER_IMPL_CPP__
+
+#include "sycl_mean_impl.hpp"
+
+namespace xhcl {
+namespace ops {
+
+#ifdef PERF_BUFFER
+//---------------------- sycl_mean_buffer-------------------------------
+void xhcl::ops::sycl_mean_buffer::mean_alldims_row(
+    const xhcl::handle::stream &stream, xhcl::buffer &input,
+    xhcl::buffer &output) {
+  DEBUG("ENTER\n");
+  // auto input_buffer = static_cast<::sycl::buffer<float>
+  // *>(input.getBuffer()); auto output_buffer =
+  //     static_cast<::sycl::buffer<float> *>(output.getBuffer());
+
+  int64_t row_dims_size = (input.getBufferDesc().getDims())[1];
+  int64_t col_dims_size = (input.getBufferDesc().getDims())[2];
+  const size_t group_size = MEAN_GROUP_SIZE;
+  const size_t thread_size = row_dims_size * MEAN_GROUP_SIZE;
+  const size_t group_max = row_dims_size;
+  const size_t group_element_size = group_size * VEC_SIZE;
+  const size_t col_loop_times =
+      (col_dims_size + group_element_size - 1) / group_element_size;
+  int no_align_size = col_dims_size % VEC_SIZE;
+
+  struct mean_params mean_params;
+  mean_params.row_dims_size = row_dims_size;
+  mean_params.col_dims_size = col_dims_size;
+  mean_params.group_size = group_size;
+  mean_params.thread_size = thread_size;
+  mean_params.loop_times = col_loop_times;
+  mean_params.no_align_size = no_align_size;
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  auto data_type = input.getBufferDesc().getType();
+  if (data_type == xhcl::type::FP32) {
+    mean_base::mean_alldims_row_fp32(sycl_queue, input, output, mean_params);
+  } else if (data_type == xhcl::type::FP16) {
+    mean_base::mean_alldims_row_fp16(sycl_queue, input, output, mean_params);
+  }
+}
+
+void xhcl::ops::sycl_mean_buffer::mean_alldims_col(
+    const xhcl::handle::stream &stream, xhcl::buffer &input,
+    xhcl::buffer &output) {
+  DEBUG("ENTER\n");
+  // auto input_buffer = static_cast<::sycl::buffer<float>
+  // *>(input.getBuffer()); auto output_buffer =
+  //     static_cast<::sycl::buffer<float> *>(output.getBuffer());
+
+  int64_t row_dims_size = (input.getBufferDesc().getDims())[1];
+  int64_t col_dims_size = (input.getBufferDesc().getDims())[2];
+  const size_t group_size = MEAN_GROUP_SIZE;
+  const size_t thread_size = col_dims_size * MEAN_GROUP_SIZE;
+  const size_t group_max = MAX_THREAD / MEAN_GROUP_SIZE;
+  const size_t row_loop_times = (row_dims_size + group_size - 1) / group_size;
+
+  struct mean_params mean_params;
+  mean_params.row_dims_size = row_dims_size;
+  mean_params.col_dims_size = col_dims_size;
+  mean_params.group_size = group_size;
+  mean_params.thread_size = thread_size;
+  mean_params.loop_times = row_loop_times;
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  auto data_type = input.getBufferDesc().getType();
+  if (data_type == xhcl::type::FP32) {
+    mean_base::mean_alldims_col_fp32(sycl_queue, input, output, mean_params);
+  } else if (data_type == xhcl::type::FP16) {
+    mean_base::mean_alldims_col_fp16(sycl_queue, input, output, mean_params);
+  }
+}
+
+void xhcl::ops::sycl_mean_buffer::mean_singledim_row(
+    const xhcl::handle::stream &stream, xhcl::buffer &input,
+    xhcl::buffer &output, dim *dimension) {
+  DEBUG("ENTER\n");
+  // auto input_buffer = static_cast<::sycl::buffer<float>
+  // *>(input.getBuffer()); auto output_buffer =
+  //     static_cast<::sycl::buffer<float> *>(output.getBuffer());
+
+  size_t row_dims_size = (input.getBufferDesc().getDims())[1];
+  size_t col_dims_size = (input.getBufferDesc().getDims())[2];
+  const size_t group_size = MEAN_GROUP_SIZE;
+  const size_t thread_size = MAX_THREAD;
+  const size_t block_size = MAX_THREAD / MEAN_GROUP_SIZE;
+  size_t per_thread_size = (col_dims_size + thread_size - 1) / thread_size;
+  bool is_odd = col_dims_size % 2 != 0;
+  int64_t for_start = *dimension * col_dims_size;
+
+  struct mean_params mean_params;
+  mean_params.row_dims_size = row_dims_size;
+  mean_params.col_dims_size = col_dims_size;
+  mean_params.group_size = group_size;
+  mean_params.thread_size = thread_size;
+  mean_params.is_odd = is_odd;
+  mean_params.start_index = for_start;
+  mean_params.per_thread_size = per_thread_size;
+
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  auto data_type = input.getBufferDesc().getType();
+  if (data_type == xhcl::type::FP32) {
+    mean_base::mean_singledim_row_fp32(sycl_queue, input, output, mean_params);
+  } else if (data_type == xhcl::type::FP16) {
+    mean_base::mean_singledim_row_fp16(sycl_queue, input, output, mean_params);
+  }
+}
+
+void xhcl::ops::sycl_mean_buffer::mean_singledim_col(
+    const xhcl::handle::stream &stream, xhcl::buffer &input,
+    xhcl::buffer &output, dim *dimension) {
+  DEBUG("ENTER\n");
+  // auto input_buffer = static_cast<::sycl::buffer<float>
+  // *>(input.getBuffer()); auto output_buffer =
+  //     static_cast<::sycl::buffer<float> *>(output.getBuffer());
+  auto input_data = static_cast<float *>(input.getBuffer());
+  auto output_data = static_cast<float *>(output.getBuffer());
+
+  size_t row_dims_size = (input.getBufferDesc().getDims())[1];
+  size_t col_dims_size = (input.getBufferDesc().getDims())[2];
+  const size_t group_size = MEAN_GROUP_SIZE;
+  const size_t thread_size = MAX_THREAD;
+  const size_t block_size = MAX_THREAD / MEAN_GROUP_SIZE;
+  size_t per_thread_size = (row_dims_size + thread_size - 1) / thread_size;
+  bool is_odd = row_dims_size % 2 != 0;
+  int64_t for_start = *dimension;
+
+  struct mean_params mean_params;
+  mean_params.row_dims_size = row_dims_size;
+  mean_params.col_dims_size = col_dims_size;
+  mean_params.group_size = group_size;
+  mean_params.thread_size = thread_size;
+  mean_params.is_odd = is_odd;
+  mean_params.start_index = for_start;
+  mean_params.per_thread_size = per_thread_size;
+
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  auto data_type = input.getBufferDesc().getType();
+  if (data_type == xhcl::type::FP32) {
+    mean_base::mean_singledim_col_fp32(sycl_queue, input, output, mean_params);
+  } else if (data_type == xhcl::type::FP16) {
+    mean_base::mean_singledim_col_fp16(sycl_queue, input, output, mean_params);
+  }
+}
+
+#endif
+}  // namespace ops
+}  // namespace xhcl
+
+#endif  // __SYCL_MEAN_IMPL_CPP__

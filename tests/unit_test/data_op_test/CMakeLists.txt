@@ -1,0 +1,29 @@
+include_directories(
+  ${PROJECT_SOURCE_DIR}/tools/doctest/
+  ${PROJECT_SOURCE_DIR}/include
+  ${PROJECT_SOURCE_DIR}/tests/cpu_base/include
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+if(CUDA_PLATFORM)
+  include_directories(
+    ${PROJECT_SOURCE_DIR}/tests/cuda_base/include
+  )
+  add_subdirectory(copy)
+endif()
+
+add_subdirectory(zeros)
+add_subdirectory(ones)
+add_subdirectory(full)
+add_subdirectory(fill)
+add_subdirectory(concat)
+add_subdirectory(item)
+add_subdirectory(index)
+add_subdirectory(clone)
+add_subdirectory(index_put)
+add_subdirectory(index_select)
+add_subdirectory(contiguous)
+add_subdirectory(upsample_nearest_2d)
+add_subdirectory(repeat)
+add_subdirectory(stack)
+add_subdirectory(scatter)

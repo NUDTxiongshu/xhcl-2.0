@@ -1,0 +1,75 @@
+#ifndef _OPS_SOFTMAX_BASE_CPP_
+#define _OPS_SOFTMAX_BASE_CPP_
+
+#include "perfdnn/cuda/cuda_softmax_impl.hpp"
+#include "perfdnn/sycl/sycl_softmax_impl.hpp"
+
+namespace perfdnn {
+namespace ops {
+
+perfdnn::ops::cuda_softmax_buffer softmax_impl;
+
+softmax::desc::desc(perfdnn::handle &handle, perfdnn::op_t runway,
+                    perfdnn::buffer::desc &input_desc,
+                    perfdnn::buffer::desc &output_desc)
+    : op_base::desc(handle, runway),
+      _handle(handle),
+      _runway(runway),
+      _input_desc(input_desc),
+      _output_desc(output_desc) {}
+
+softmax::softmax(perfdnn::ops::softmax::desc &desc)
+    : op_base(desc), _desc(desc) {
+  auto N = desc.getInputDesc().getDims()[0];
+  ::sycl::queue *queue = static_cast<::sycl::queue *>(
+      desc.getHandle().getStream().getSyclQueue()[0]);
+  const int block_per_row = N <= 4 ? 64 : 32;
+  this->tmp_device =
+      ::sycl::malloc_device(sizeof(float) * N * block_per_row, *queue);
+}
+
+void softmax::run(const perfdnn::handle::stream &stream,
+                  perfdnn::SoftmaxMode_t mode, perfdnn::buffer &input,
+                  perfdnn::buffer &output, void *alpha, void *beta) {
+  perfdnn::ops::softmax_params softmax_params;
+  softmax_params.group_size = SOFTMAX_GROUP_SIZE;
+  softmax_params.tmp_device = &(this->tmp_device);
+
+  if (_desc.getRunWay() == perfdnn::op_t::softmax_fast) {
+    softmax_para_cal_fast(mode, input, softmax_params);
+  } else {
+    softmax_para_cal(mode, input, softmax_params);
+  }
+
+  switch (_desc.getRunWay()) {
+    case perfdnn::op_t::softmax_fast:
+      DEBUG(" ----- fast_softmax_forward INIT() \n");
+      softmax_impl.fast_softmax_forward(stream, mode, input, output,
+                                        softmax_params, alpha, beta);
+      break;
+    case perfdnn::op_t::softmax_accurate:
+      DEBUG(" ----- accurate_softmax_forward INIT() \n");
+      softmax_impl.accurate_softmax_forward(stream, mode, input, output,
+                                            softmax_params, alpha, beta);
+      break;
+    case perfdnn::op_t::softmax_log:
+      DEBUG(" ----- log_softmax_forward INIT() \n");
+      softmax_impl.log_softmax_forward(stream, mode, input, output,
+                                       softmax_params, alpha, beta);
+      break;
+    default:
+      throw unimplemented("perfdnn", "softmax", "softmax not support method!");
+      break;
+  }
+}
+
+void softmax::destroy() {
+  ::sycl::queue *queue = static_cast<::sycl::queue *>(
+      _desc.getHandle().getStream().getSyclQueue()[0]);
+  ::sycl::free(this->tmp_device, *queue);
+}
+
+}  // namespace ops
+}  // namespace perfdnn
+
+#endif  // _OPS_softmax_BASE_CPP_

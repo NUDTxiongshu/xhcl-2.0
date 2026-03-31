@@ -1,0 +1,117 @@
+#ifndef __SYCL_ACTIVATION_IMPL_HPP__
+#define __SYCL_ACTIVATION_IMPL_HPP__
+
+#include "perfdnn/ops.hpp"
+#include "perfdnn/ops_impl.hpp"
+#include "perfdnn/common_impl.hpp"
+#include "perfdnn/tensor_common.hpp"
+#include "sycl_common_impl.hpp"
+
+#define MAX_GROUP_SIZE 1024
+#define MAX_GROUP_NUM 256
+
+namespace perfdnn {
+namespace ops {
+
+class relu_sycl_factor : public activation_factor {
+ public:
+  void impl(perfdnn::handle &handle, perfdnn::op_t runway,
+            perfdnn::tensor &src_tensor, perfdnn::tensor &dst_tensor,
+            void *alpha, void *beta) override;
+  static std::shared_ptr<activation_factor> creator() {
+    return std::make_unique<relu_sycl_factor>();
+  }
+};
+
+class gelu_sycl_factor : public activation_factor {
+ public:
+  void impl(perfdnn::handle &handle, perfdnn::op_t runway,
+            perfdnn::tensor &src_tensor, perfdnn::tensor &dst_tensor,
+            void *alpha, void *beta) override;
+  static std::shared_ptr<activation_factor> creator() {
+    return std::make_unique<gelu_sycl_factor>();
+  }
+};
+
+class sigmoid_sycl_factor : public activation_factor {
+ public:
+  void impl(perfdnn::handle &handle, perfdnn::op_t runway,
+            perfdnn::tensor &src_tensor, perfdnn::tensor &dst_tensor,
+            void *alpha, void *beta) override;
+  static std::shared_ptr<activation_factor> creator() {
+    return std::make_unique<sigmoid_sycl_factor>();
+  }
+};
+
+class silu_sycl_factor : public activation_factor {
+ public:
+  void impl(perfdnn::handle &handle, perfdnn::op_t runway,
+            perfdnn::tensor &src_tensor, perfdnn::tensor &dst_tensor,
+            void *alpha, void *beta) override;
+  static std::shared_ptr<activation_factor> creator() {
+    return std::make_unique<silu_sycl_factor>();
+  }
+};
+
+class tanh_sycl_factor : public activation_factor {
+ public:
+  void impl(perfdnn::handle &handle, perfdnn::op_t runway,
+            perfdnn::tensor &src_tensor, perfdnn::tensor &dst_tensor,
+            void *alpha, void *beta) override;
+  static std::shared_ptr<activation_factor> creator() {
+    return std::make_unique<tanh_sycl_factor>();
+  }
+};
+
+namespace activation_base {
+void relu_forward_fp32(::sycl::queue *sycl_queue,
+                       ::sycl::buffer<float> *input_buffer,
+                       ::sycl::buffer<float> *output_buffer, void *alpha,
+                       void *beta, size_t size);
+void relu_forward_fp16(::sycl::queue *sycl_queue,
+                       ::sycl::buffer<::sycl::half> *input_buffer,
+                       ::sycl::buffer<::sycl::half> *output_buffer, void *alpha,
+                       void *beta, size_t size);
+
+void gelu_forward_fp32(::sycl::queue *sycl_queue,
+                       ::sycl::buffer<float> *input_buffer,
+                       ::sycl::buffer<float> *output_buffer, void *alpha,
+                       void *beta, size_t size);
+void gelu_forward_fp16(::sycl::queue *sycl_queue,
+                       ::sycl::buffer<::sycl::half> *input_buffer,
+                       ::sycl::buffer<::sycl::half> *output_buffer, void *alpha,
+                       void *beta, size_t size);
+
+void sigmoid_forward_fp32(::sycl::queue *sycl_queue,
+                          ::sycl::buffer<float> *input_buffer,
+                          ::sycl::buffer<float> *output_buffer, void *alpha,
+                          void *beta, size_t size);
+void sigmoid_forward_fp16(::sycl::queue *sycl_queue,
+                          ::sycl::buffer<::sycl::half> *input_buffer,
+                          ::sycl::buffer<::sycl::half> *output_buffer,
+                          void *alpha, void *beta, size_t size);
+
+void silu_forward_fp32(::sycl::queue *sycl_queue,
+                       ::sycl::buffer<float> *input_buffer,
+                       ::sycl::buffer<float> *output_buffer, void *alpha,
+                       void *beta, size_t size);
+void silu_forward_fp16(::sycl::queue *sycl_queue,
+                       ::sycl::buffer<::sycl::half> *input_buffer,
+                       ::sycl::buffer<::sycl::half> *output_buffer, void *alpha,
+                       void *beta, size_t size);
+
+void tanh_forward_fp32(::sycl::queue *sycl_queue,
+                       ::sycl::buffer<float> *input_buffer,
+                       ::sycl::buffer<float> *output_buffer, void *alpha,
+                       void *beta, size_t size);
+void tanh_forward_fp16(::sycl::queue *sycl_queue,
+                       ::sycl::buffer<::sycl::half> *input_buffer,
+                       ::sycl::buffer<::sycl::half> *output_buffer, void *alpha,
+                       void *beta, size_t size);
+
+}  // namespace activation_base
+
+}  // namespace ops
+}  // namespace perfdnn
+
+#endif  // __SYCL_ACTIVATION_IMPL_HPP__

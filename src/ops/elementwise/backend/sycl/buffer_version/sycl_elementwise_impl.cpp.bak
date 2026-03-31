@@ -1,0 +1,352 @@
+#ifndef __SYCL_ELEMENTWISE_IMPL_CPP__
+#define __SYCL_ELEMENTWISE_IMPL_CPP__
+
+#include "sycl_elementwise_impl.hpp"
+
+namespace xhcl {
+namespace ops {
+
+#ifdef PERF_BUFFER
+void xhcl::ops::sycl_elementwise_buffer::mul_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &input1, xhcl::buffer &output, void *alpha0,
+    void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  /* sycl buffer accessor */
+  // auto input0_buffer =
+  //     static_cast<::sycl::buffer<float> *>(input0.getBuffer());
+  // auto input1_buffer =
+  //     static_cast<::sycl::buffer<float> *>(input1.getBuffer());
+  // auto output_buffer =
+  //     static_cast<::sycl::buffer<float> *>(output.getBuffer());
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::mul_forward_fp32(sycl_queue, input0, input1, output,
+                                       alpha0, alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::mul_forward_fp16(sycl_queue, input0, input1, output,
+                                       alpha0, alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::add_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &input1, xhcl::buffer &output, void *alpha0,
+    void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::add_forward_fp32(sycl_queue, input0, input1, output,
+                                       alpha0, alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::add_forward_fp16(sycl_queue, input0, input1, output,
+                                       alpha0, alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::sub_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &input1, xhcl::buffer &output, void *alpha0,
+    void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::sub_forward_fp32(sycl_queue, input0, input1, output,
+                                       alpha0, alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::sub_forward_fp16(sycl_queue, input0, input1, output,
+                                       alpha0, alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::div_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &input1, xhcl::buffer &output, void *alpha0,
+    void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::div_forward_fp32(sycl_queue, input0, input1, output,
+                                       alpha0, alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::div_forward_fp16(sycl_queue, input0, input1, output,
+                                       alpha0, alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::pow_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &input1, xhcl::buffer &output, void *alpha0,
+    void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::pow_forward_fp32(sycl_queue, input0, input1, output,
+                                       alpha0, alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::pow_forward_fp16(sycl_queue, input0, input1, output,
+                                       alpha0, alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::maximum_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &input1, xhcl::buffer &output, void *alpha0,
+    void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::maximum_forward_fp32(sycl_queue, input0, input1, output,
+                                           alpha0, alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::maximum_forward_fp16(sycl_queue, input0, input1, output,
+                                           alpha0, alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::minimum_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &input1, xhcl::buffer &output, void *alpha0,
+    void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::minimum_forward_fp32(sycl_queue, input0, input1, output,
+                                           alpha0, alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::minimum_forward_fp16(sycl_queue, input0, input1, output,
+                                           alpha0, alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::eq_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &input1, xhcl::buffer &output, void *alpha0,
+    void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::eq_forward_fp32(sycl_queue, input0, input1, output,
+                                      alpha0, alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::eq_forward_fp16(sycl_queue, input0, input1, output,
+                                      alpha0, alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::gt_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &input1, xhcl::buffer &output, void *alpha0,
+    void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::gt_forward_fp32(sycl_queue, input0, input1, output,
+                                      alpha0, alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::gt_forward_fp16(sycl_queue, input0, input1, output,
+                                      alpha0, alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::lt_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &input1, xhcl::buffer &output, void *alpha0,
+    void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::lt_forward_fp32(sycl_queue, input0, input1, output,
+                                      alpha0, alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::lt_forward_fp16(sycl_queue, input0, input1, output,
+                                      alpha0, alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::ge_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &input1, xhcl::buffer &output, void *alpha0,
+    void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::ge_forward_fp32(sycl_queue, input0, input1, output,
+                                      alpha0, alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::ge_forward_fp16(sycl_queue, input0, input1, output,
+                                      alpha0, alpha1, beta);
+  }
+}
+
+// only support int data
+void xhcl::ops::sycl_elementwise_buffer::bitwise_and_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &input1, xhcl::buffer &output, void *alpha0,
+    void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto input0_data = static_cast<int *>(input0.getBuffer());
+  auto input1_data = static_cast<int *>(input1.getBuffer());
+  auto output_data = static_cast<int *>(output.getBuffer());
+
+  const size_t size = input0.getBufferDesc().getSize();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  sycl_queue->submit([&](::sycl::handler &cgh) {
+    cgh.parallel_for<class bitwise_and>(
+        ::sycl::range<1>{size}, [=](::sycl::item<1> item) {
+          output_data[item] = input0_data[item] & input1_data[item];
+        });
+  });
+}
+
+void xhcl::ops::sycl_elementwise_buffer::neg_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &output, void *alpha0, void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::neg_forward_fp32(sycl_queue, input0, output, alpha0,
+                                       alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::neg_forward_fp16(sycl_queue, input0, output, alpha0,
+                                       alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::reciprocal_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &output, void *alpha0, void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::reciprocal_forward_fp32(sycl_queue, input0, output,
+                                              alpha0, alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::reciprocal_forward_fp16(sycl_queue, input0, output,
+                                              alpha0, alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::max_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &output, void *alpha0, void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::max_forward_fp32(sycl_queue, input0, output, alpha0,
+                                       alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::max_forward_fp16(sycl_queue, input0, output, alpha0,
+                                       alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::min_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &output, void *alpha0, void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::min_forward_fp32(sycl_queue, input0, output, alpha0,
+                                       alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::min_forward_fp16(sycl_queue, input0, output, alpha0,
+                                       alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::divide_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &output, void *alpha0, void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::divide_forward_fp32(sycl_queue, input0, output, alpha0,
+                                          alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::divide_forward_fp16(sycl_queue, input0, output, alpha0,
+                                          alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::atan_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &output, void *alpha0, void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::atan_forward_fp32(sycl_queue, input0, output, alpha0,
+                                        alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::atan_forward_fp16(sycl_queue, input0, output, alpha0,
+                                        alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::exp_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &output, void *alpha0, void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::exp_forward_fp32(sycl_queue, input0, output, alpha0,
+                                       alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::exp_forward_fp16(sycl_queue, input0, output, alpha0,
+                                       alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::log_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &output, void *alpha0, void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::log_forward_fp32(sycl_queue, input0, output, alpha0,
+                                       alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::log_forward_fp16(sycl_queue, input0, output, alpha0,
+                                       alpha1, beta);
+  }
+}
+
+void xhcl::ops::sycl_elementwise_buffer::sqrt_forward(
+    const xhcl::handle::stream &stream, xhcl::buffer &input0,
+    xhcl::buffer &output, void *alpha0, void *alpha1, void *beta) {
+  DEBUG("ENTER\n");
+  auto data_type = input0.getBufferDesc().getType();
+  auto sycl_queue = static_cast<::sycl::queue *>((stream.getSyclQueue())[0]);
+  if (data_type == xhcl::type::FP32) {
+    elementwise_base::sqrt_forward_fp32(sycl_queue, input0, output, alpha0,
+                                        alpha1, beta);
+  } else if (data_type == xhcl::type::FP16) {
+    elementwise_base::sqrt_forward_fp16(sycl_queue, input0, output, alpha0,
+                                        alpha1, beta);
+  }
+}
+#endif
+
+}  // namespace ops
+}  // namespace xhcl
+
+#endif  // __SYCL_ELEMENTWISE_IMPL_CPP__

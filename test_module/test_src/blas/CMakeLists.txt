@@ -1,0 +1,5 @@
+add_subdirectory(axpy)
+add_subdirectory(scal)
+add_subdirectory(iamax)
+add_subdirectory(gemm)
+add_subdirectory(gemv)

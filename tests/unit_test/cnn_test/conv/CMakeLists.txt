@@ -1,0 +1,2 @@
+add_subdirectory(direct_conv)
+add_subdirectory(implicit_gemm)
